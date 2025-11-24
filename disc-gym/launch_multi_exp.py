@@ -143,13 +143,16 @@ def handle_jobs(list_runs):
     gpu_map = args.gpu_avail_ind
     gpu_reserved = [i for i in range(len(args.gpu_avail_ind))]
     gpu_available = [args.job_per_gpu[i] for i in range(len(args.gpu_avail_ind))]
+    print(os.path.abspath(args.output_dir).split("/"))
     root_dir = '/' + (os.path.abspath(args.output_dir).split("/")[1]) + '/'
     print(f'Root directory is {root_dir}')
+    root_dir = "/home/apoojar4/"
 
     try:
         while len(active_jobs) > 0 or len(list_runs) > 0:
 
             total, used, free = shutil.disk_usage(root_dir)
+            # print_distinct(f'total: {total // 2**30} GiB, used: {used // 2**30} GiB, free: {free // 2**30} GiB')
             
             for i in range(len(gpu_available)):
                 if gpu_available[i] > 0 and len(list_runs) > 0 and (args.free_lim < 0 or free > args.free_lim * 2**30):
@@ -170,7 +173,7 @@ def handle_jobs(list_runs):
             for job in active_jobs:
                 job_idle = not (job['proc'].poll() is None)
                 if job_idle:
-                    print_distinct("JOB OVER, ANY POSSIBLE ERRORS BELOW:")
+                    print_distinct(f"JOB {job['config']['name']} OVER, ANY POSSIBLE ERRORS BELOW:")
                     subprocess.Popen(
                         "grep -Hn --color=auto  -E -i -- 'Traceback|error|, line|Removing|Kill|failed|Aborted|dumped|Terminated' "
                         "%s*.log" %
